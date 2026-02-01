@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Gudep Full Version</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #5D2E8C; --accent: #FCD116; --bg: #f4f6f9; --white: #fff; --danger: #dc3545; --success: #28a745; --text: #333; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: var(--bg); height: 100vh; overflow: hidden; }
+        
+        /* Helpers */
+        .hidden { display: none !important; } .flex { display: flex; } .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; } .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+        .center { align-items: center; justify-content: center; }
+        
+        /* Components */
+        .btn { padding: 8px 15px; border: none; border-radius: 5px; cursor: pointer; color: white; font-size: 0.85rem; margin-right: 5px; transition: 0.2s; }
+        .btn:hover { opacity: 0.9; }
+        .btn-p { background: var(--primary); } .btn-d { background: var(--danger); } .btn-w { background: var(--accent); color: #000; } .btn-s { background: var(--success); } .btn-g { background: #6c757d; }
+        .btn-icon { width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; margin: 0 2px; }
+        
+        .form-group { margin-bottom: 10px; }
+        .form-control { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 0.9rem; }
+        label { font-weight: 600; font-size: 0.8rem; display: block; margin-bottom: 4px; color: #555; }
+
+        /* Login */
+        #loginPage { height: 100vh; background: linear-gradient(135deg, var(--primary), #9E5F9E); display: flex; justify-content: center; align-items: center; position: fixed; width: 100%; z-index: 9999; }
+        .login-box { background: var(--white); padding: 40px; border-radius: 15px; width: 400px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+
+        /* Dashboard Layout */
+        #dashboardPage { display: flex; height: 100vh; }
+        .sidebar { width: 260px; background: var(--primary); color: white; display: flex; flex-direction: column; overflow-y: auto; flex-shrink: 0; }
+        .nav-item { padding: 12px 20px; cursor: pointer; border-left: 4px solid transparent; display: flex; align-items: center; gap: 10px; font-size: 0.9rem; }
+        .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.1); border-left-color: var(--accent); }
+        .main-content { flex: 1; padding: 25px; overflow-y: auto; background: #f0f2f5; }
+        
+        /* Cards & Tables */
+        .card { background: var(--white); padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 25px; }
+        .stat-box { background: #eee; padding: 15px; border-radius: 8px; text-align: center; border-left: 4px solid var(--primary); }
+        .stat-val { font-size: 1.5rem; font-weight: bold; color: var(--primary); }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 0.9rem; }
+        th, td { padding: 12px; border: 1px solid #e0e0e0; text-align: left; }
+        th { background: #f8f9fa; color: #555; font-weight: 600; text-transform: uppercase; font-size: 0.8rem; }
+        
+        /* Badges & Images */
+        .badge { padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; color: white; font-weight: bold; }
+        .bg-ok { background: var(--success); } .bg-no { background: var(--danger); } .bg-warn { background: var(--accent); color: #000; }
+        .img-thumb { width: 45px; height: 45px; object-fit: cover; border-radius: 50%; border: 2px solid #ddd; }
+        
+        /* User Profile Styles */
+        .user-profile-card { background: white; border-radius: 15px; padding: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); text-align: center; max-width: 600px; margin: 0 auto; }
+        .user-photo-lg { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 4px solid var(--accent); margin-bottom: 20px; }
+        .bio-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; text-align: left; margin-top: 20px; }
+        .bio-item { background: #f8f9fa; padding: 15px; border-radius: 8px; }
+        .bio-label { display: block; font-size: 0.75rem; color: #888; margin-bottom: 5px; font-weight: bold; }
+        .bio-value { font-size: 0.95rem; color: #333; font-weight: 500; }
+
+        /* Attendance View */
+        .att-header { background: var(--primary); color: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; text-align: center; }
+        .scan-box { background: #e9ecef; padding: 30px; border-radius: 10px; text-align: center; margin-bottom: 20px; border: 2px dashed #aaa; }
+        .scan-input { font-size: 1.5rem; text-align: center; padding: 15px; width: 80%; margin-top: 15px; border: none; outline: none; background: white; border-radius: 5px; }
+
+        /* Modals */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000; }
+        .modal.active { display: flex; }
+        .modal-content { background: white; width: 95%; max-width: 800px; padding: 25px; border-radius: 10px; max-height: 90vh; overflow-y: auto; }
+        .modal-title { font-size: 1.2rem; color: var(--primary); margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+
+        /* Print Area */
+        #printArea { display: none; }
+        @media print {
+            body * { visibility: hidden; }
+            #printArea, #printArea * { visibility: visible; }
+            #printArea { position: absolute; left: 0; top: 0; width: 100%; background: white; color: black; padding: 20px; }
+        }
+
+        /* Toast */
+        #toast { position: fixed; top: 20px; right: 20px; background: #333; color: white; padding: 12px 25px; border-radius: 50px; display: none; z-index: 2000; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+    </style>
+</head>
+<body>
+
+    <div id="toast">Notifikasi</div>
+    <div id="printArea"></div>
+
+    <!-- 1. HALAMAN LOGIN -->
+    <div id="loginPage">
+        <div class="login-box">
+            <i class="fas fa-campground" style="font-size: 3rem; color: var(--primary); margin-bottom: 15px;"></i>
+            <h2 style="color: var(--primary); margin-bottom: 10px;">Sistem Gudep</h2>
+            <p style="color:#888; margin-bottom: 25px;">Kelola Data Pramuka Lengkap</p>
+            
+            <div class="form-group"><input type="text" id="username" class="form-control" placeholder="Username / KTF"></div>
+            <div class="form-group"><input type="password" id="password" class="form-control" placeholder="Password"></div>
+            <button class="btn btn-p" style="width:100%; padding: 12px; margin-top:10px;" onclick="attemptLogin()">MASUK</button>
+            
+            <div style="margin-top: 20px; font-size: 0.8rem; color: #666; text-align: left; background: #f9f9f9; padding: 10px; border-radius: 5px;">
+                <strong>Info Login:</strong><br>
+                Admin: <b>admin</b> / <b>123</b><br>
+                User: <b>budi</b> / <b>123</b> (Data dibuat Admin)
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. DASHBOARD UTAMA -->
+    <div id="dashboardPage" class="hidden">
+        
+        <!-- SIDEBAR ADMIN -->
+        <div class="sidebar" id="adminSidebar">
+            <div style="padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); font-weight: bold; display: flex; align-items: center; gap:10px;">
+                <i class="fas fa-shield-alt"></i> PANEL ADMIN
+            </div>
+            <div class="nav-item active" onclick="showSec('home', this)"><i class="fas fa-home"></i> Dashboard</div>
+            <div class="nav-item" onclick="showSec('members', this)"><i class="fas fa-users"></i> Anggota Aktif</div>
+            <div class="nav-item" onclick="showSec('alumni', this)"><i class="fas fa-user-graduate"></i> Data Alumni</div>
+            <div class="nav-item" onclick="showSec('inventory', this)"><i class="fas fa-boxes"></i> Inventaris</div>
+            <div class="nav-item" onclick="showSec('finance', this)"><i class="fas fa-wallet"></i> Keuangan</div>
+            <div class="nav-item" onclick="showSec('schedule', this)"><i class="fas fa-calendar-alt"></i> Jadwal Latihan</div>
+            <div class="nav-item" onclick="showSec('rapat', this)"><i class="fas fa-comments"></i> Jadwal Rapat</div>
+            <div class="nav-item" onclick="showSec('prestasi', this)"><i class="fas fa-trophy"></i> Prestasi</div>
+            <div style="margin-top: auto;"><button class="btn btn-d" style="width:100%; border-radius:0; padding:15px;" onclick="logout()">KELUAR</button></div>
+        </div>
+
+        <!-- SIDEBAR USER -->
+        <div class="sidebar hidden" id="userSidebar">
+            <div style="padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); font-weight: bold; display: flex; align-items: center; gap:10px;">
+                <i class="fas fa-user"></i> MENU ANGGOTA
+            </div>
+            <div class="nav-item active" onclick="showSec('uprofile', this)"><i class="fas fa-id-card"></i> Profil Saya</div>
+            <div class="nav-item" onclick="showSec('uattendance', this)"><i class="fas fa-calendar-check"></i> Kehadiran</div>
+            <div class="nav-item" onclick="showSec('ucash', this)"><i class="fas fa-money-bill-wave"></i> Kas Saya</div>
+            <div class="nav-item" onclick="showSec('uprestasi', this)"><i class="fas fa-medal"></i> Prestasi Saya</div>
+            <div style="margin-top: auto;"><button class="btn btn-d" style="width:100%; border-radius:0; padding:15px;" onclick="logout()">KELUAR</button></div>
+        </div>
+
+        <!-- CONTENT -->
+        <div class="main-content">
+            <h2 id="pageTitle" style="margin-bottom: 25px; color: var(--primary);">Dashboard</h2>
+
+            <!-- ================= ADMIN SECTIONS ================= -->
+            <!-- Home -->
+            <div id="sec-home" class="section">
+                <div class="grid-2">
+                    <div class="stat-box"><div class="stat-val" id="countMem">0</div><div>Anggota Aktif</div></div>
+                    <div class="stat-box"><div class="stat-val" id="countAlm">0</div><div>Alumni</div></div>
+                    <div class="stat-box"><div class="stat-val" id="countMoney">Rp 0</div><div>Total Kas</div></div>
+                    <div class="stat-box"><div class="stat-val" id="countInv">0</div><div>Inventaris</div></div>
+                </div>
+            </div>
+
+            <!-- Anggota Aktif -->
+            <div id="sec-members" class="section hidden">
+                <div class="card">
+                    <div class="flex" style="justify-content:space-between; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
+                        <div class="flex" style="gap:10px;">
+                            <input type="text" id="searchMem" class="form-control" style="width: 250px;" placeholder="Cari Nama/KTF..." onkeyup="renderMembers()">
+                            <button class="btn btn-w" onclick="naikKelas()"><i class="fas fa-level-up-alt"></i> Naik Kelas</button>
+                        </div>
+                        <button class="btn btn-p" onclick="openMemModal()"><i class="fas fa-plus"></i> Tambah</button>
+                    </div>
+                    <table id="tableMembers"><thead><tr><th>Foto</th><th>Nama</th><th>KTF</th><th>Kelas</th><th>Aksi</th></tr></thead><tbody></tbody></table>
+                </div>
+            </div>
+
+            <!-- Alumni -->
+            <div id="sec-alumni" class="section hidden">
+                <div class="card">
+                    <div class="flex" style="justify-content:space-between; margin-bottom:15px;">
+                        <h3>Data Alumni</h3>
+                        <!-- Tambah Alumni bisa lewat tombol ini -->
+                        <button class="btn btn-p" onclick="openMemModal()"><i class="fas fa-plus"></i> Tambah Alumni</button>
+                    </div>
+                    <table id="tableAlumni"><thead><tr><th>Foto</th><th>Nama</th><th>KTF</th><th>Aksi</th></tr></thead><tbody></tbody></table>
+                </div>
+            </div>
+
+            <!-- Inventory -->
+            <div id="sec-inventory" class="section hidden">
+                <div class="card">
+                    <div class="flex" style="justify-content:space-between;"><h3>Inventaris</h3><button class="btn btn-p" onclick="alert('Fitur Inventaris')">Tambah</button></div>
+                    <table id="tableInv"><thead><tr><th>Nama</th><th>Kode</th><th>Status</th><th>Aksi</th></tr></thead><tbody></tbody></table>
+                </div>
+            </div>
+
+            <!-- Keuangan -->
+            <div id="sec-finance" class="section hidden">
+                <div class="card">
+                    <div class="flex" style="justify-content:space-between; align-items:center; margin-bottom:15px;">
+                        <h3>Total Uang: <span id="dispTotal" style="color:var(--success)">Rp 0</span></h3>
+                        <div><button class="btn btn-p" onclick="openTransModal()">Transaksi</button> <button class="btn btn-s" onclick="printAllFinance()"><i class="fas fa-print"></i> Cetak</button></div>
+                    </div>
+                    <table id="tableTrans"><thead><tr><th>Tgl</th><th>Ket</th><th>Tipe</th><th>Jml</th><th>Nota</th><th>Aksi</th></tr></thead><tbody></tbody></table>
+                </div>
+            </div>
+
+            <!-- Jadwal Latihan -->
+            <div id="sec-schedule" class="section hidden">
+                <div class="card">
+                    <div class="flex" style="justify-content:space-between;"><h3>Jadwal Latihan</h3><button class="btn btn-p" onclick="openSchedModal('Latihan')"><i class="fas fa-plus"></i> Buat Jadwal</button></div>
+                    <table id="tableSched"><thead><tr><th>Tanggal</th><th>Jenis</th><th>Jam</th><th>Aksi</th></tr></thead><tbody></tbody></table>
+                </div>
+            </div>
+
+            <!-- Jadwal Rapat -->
+            <div id="sec-rapat" class="section hidden">
+                <div class="card">
+                    <div class="flex" style="justify-content:space-between;"><h3>Jadwal Rapat</h3><button class="btn btn-p" onclick="openSchedModal('Rapat')"><i class="fas fa-plus"></i> Buat Jadwal</button></div>
+                    <table id="tableRapat"><thead><tr><th>Tanggal</th><th>Jenis</th><th>Jam</th><th>Aksi</th></tr></thead><tbody></tbody></table>
+                </div>
+            </div>
+
+            <!-- Halaman Absensi (Untuk Latihan & Rapat) -->
+            <div id="sec-attendance" class="section hidden">
+                <div class="att-header">
+                    <h2 id="attTitle">ABSENSI KEGIATAN</h2>
+                    <p id="attInfo">Tanggal: - | Batas: -</p>
+                </div>
+                <div class="scan-box">
+                    <i class="fas fa-id-card" style="font-size: 3rem; color: var(--primary); margin-bottom:10px;"></i>
+                    <p>Masukkan Nomor KTF untuk Absen</p>
+                    <input type="text" id="scanInput" class="scan-input" placeholder="SCAN KTF DISINI" onkeyup="handleScan(event)">
+                    <button class="btn btn-p" style="margin-top:15px; width: 200px;" onclick="processScan()">ABSEN SEKARANG</button>
+                </div>
+                <div class="card">
+                    <div class="flex" style="justify-content:space-between; margin-bottom:10px;">
+                        <h4>Data Kehadiran</h4>
+                        <button class="btn btn-w" onclick="openManualAttModal()"><i class="fas fa-plus"></i> Tambah Manual (Sakit/Izin)</button>
+                    </div>
+                    <table id="tableAtt"><thead><tr><th>Jam</th><th>Nama</th><th>Status</th><th>Aksi</th></tr></thead><tbody></tbody></table>
+                </div>
+            </div>
+
+            <!-- Prestasi -->
+            <div id="sec-prestasi" class="section hidden">
+                <div class="card">
+                    <h3>Prestasi Anggota</h3>
+                    <table id="tablePrestasi"><thead><tr><th>Foto</th><th>Nama</th><th>KTF</th><th>Prestasi</th><th>Aksi</th></tr></thead><tbody></tbody></table>
+                </div>
+            </div>
+
+
+            <!-- ================= USER SECTIONS ================= -->
+            <!-- Profil -->
+            <div id="sec-uprofile" class="section hidden">
+                <div class="user-profile-card">
+                    <img id="uPhoto" src="" class="user-photo-lg">
+                    <h2 id="uName" style="margin-bottom: 5px;">Nama</h2>
+                    <span class="badge bg-ok" style="font-size: 0.9rem; padding: 5px 15px;">Anggota Aktif</span>
+                    <div class="bio-grid">
+                        <div class="bio-item"><span class="bio-label">Nama</span><span class="bio-value" id="uNameVal">-</span></div>
+                        <div class="bio-item"><span class="bio-label">Kelas</span><span class="bio-value" id="uClass">-</span></div>
+                        <div class="bio-item"><span class="bio-label">KTF</span><span class="bio-value" id="uKtf">-</span></div>
+                        <div class="bio-item"><span class="bio-label">NTA</span><span class="bio-value" id="uNta">-</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Kehadiran -->
+            <div id="sec-uattendance" class="section hidden">
+                <div class="card"><h3>Riwayat Kehadiran</h3><table id="uTableAtt"><thead><tr><th>Tgl</th><th>Kegiatan</th><th>Jam</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+            </div>
+
+            <!-- User Kas -->
+            <div id="sec-ucash" class="section hidden">
+                <div class="card"><h3>Status Pembayaran</h3><table id="uTableCash"><thead><tr><th>Tgl</th><th>Jenis</th><th>Jml</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+            </div>
+
+            <!-- User Prestasi -->
+            <div id="sec-uprestasi" class="section hidden">
+                <div class="card"><h3>Prestasi Saya</h3><table id="uTablePrestasi"><thead><tr><th>Prestasi</th><th>Lomba</th><th>Sertifikat</th></tr></thead><tbody></tbody></table></div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    <!-- Modal Member (Tambah/Edit + Akun) -->
+    <div id="modalMem" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title">Form Anggota & Akun</h3>
+            <input type="hidden" id="memId">
+            
+            <h4 style="margin-bottom:10px; color:var(--primary);">Data Diri</h4>
+            <div class="grid-3">
+                <div class="form-group"><label>Nama</label><input type="text" id="memName" class="form-control"></div>
+                <div class="form-group"><label>KTF</label><input type="text" id="memKtf" class="form-control"></div>
+                <div class="form-group"><label>Kelas</label><input type="text" id="memClass" class="form-control"></div>
+                <div class="form-group"><label>NTA</label><input type="text" id="memNta" class="form-control"></div>
+                <div class="form-group"><label>NISN</label><input type="text" id="memNisn" class="form-control"></div>
+                <div class="form-group"><label>NIK</label><input type="text" id="memNik" class="form-control"></div>
+                <div class="form-group"><label>Nama Ayah</label><input type="text" id="memFather" class="form-control"></div>
+                <div class="form-group"><label>Pek. Ayah</label><input type="text" id="memFatherJob" class="form-control"></div>
+                <div class="form-group"><label>Nama Ibu</label><input type="text" id="memMother" class="form-control"></div>
+                <div class="form-group"><label>No Ortu</label><input type="text" id="memPhone" class="form-control"></div>
+                <div class="form-group" style="grid-column: span 2;"><label>Alamat</label><input type="text" id="memAddr" class="form-control"></div>
+            </div>
+
+            <hr style="margin: 15px 0;">
+            <h4 style="margin-bottom:10px; color:var(--primary);">Data Akun Login</h4>
+            <div class="grid-2">
+                <div class="form-group"><label>Username</label><input type="text" id="memUser" class="form-control"></div>
+                <div class="form-group"><label>Password</label><input type="text" id="memPass" class="form-control" value="123"></div>
+            </div>
+
+            <div class="flex" style="margin-top:20px; justify-content:center;">
+                <button class="btn btn-g" onclick="closeModal('modalMem')">Batal</button>
+                <button class="btn btn-p" onclick="saveMember()">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Detail Member -->
+    <div id="modalDetail" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title">Detail Anggota</h3>
+            <div style="text-align:center; margin-bottom:15px;"><img id="detailPhoto" src="" class="user-photo-lg" style="width:80px; height:80px;"></div>
+            <div class="grid-3">
+                <div class="form-group"><label>Nama</label><input type="text" id="detailName" class="form-control" disabled style="background:#f4f4f4;"></div>
+                <div class="form-group"><label>KTF</label><input type="text" id="detailKtf" class="form-control" disabled style="background:#f4f4f4;"></div>
+                <div class="form-group"><label>Kelas</label><input type="text" id="detailClass" class="form-control" disabled style="background:#f4f4f4;"></div>
+                <div class="form-group"><label>NTA</label><input type="text" id="detailNta" class="form-control" disabled style="background:#f4f4f4;"></div>
+                <div class="form-group"><label>NISN</label><input type="text" id="detailNisn" class="form-control" disabled style="background:#f4f4f4;"></div>
+                <div class="form-group"><label>NIK</label><input type="text" id="detailNik" class="form-control" disabled style="background:#f4f4f4;"></div>
+            </div>
+            <div class="flex" style="margin-top:20px; justify-content:center;">
+                <button class="btn btn-g" onclick="closeModal('modalDetail')">Tutup</button>
+                <button class="btn btn-p" onclick="editFromDetail()">Edit Data</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Transaksi -->
+    <div id="modalTrans" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title">Catat Transaksi</h3>
+            <input type="hidden" id="transId">
+            <div class="grid-2">
+                <div class="form-group"><label>Pilih Anggota (KTF)</label><input type="text" id="transSearch" class="form-control" placeholder="KTF..." onkeyup="findTransMember()"></div>
+                <div class="form-group"><label>Jenis</label><select id="transType" class="form-control" onchange="toggleNota()"><option>Masuk</option><option>Keluar</option></select></div>
+            </div>
+            <div id="transResult" style="background:#eee; padding:5px; margin-bottom:10px; font-weight:bold; color:var(--primary);"></div>
+            <div class="grid-2">
+                <div class="form-group"><label>Keterangan</label><input type="text" id="transDesc" class="form-control"></div>
+                <div class="form-group"><label>Jumlah (Rp)</label><input type="number" id="transAmount" class="form-control"></div>
+            </div>
+            <div class="form-group hidden" id="divNota"><label>Upload Nota (Simulasi)</label><input type="file" id="transNotaFile" class="form-control"></div>
+            <div class="form-group"><label>Status</label><select id="transStatus" class="form-control"><option>Lunas</option><option>Belum Lunas</option></select></div>
+            
+            <div class="flex" style="margin-top:20px; justify-content:center;">
+                <button class="btn btn-g" onclick="closeModal('modalTrans')">Batal</button>
+                <button class="btn btn-p" onclick="saveTrans()">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Jadwal -->
+    <div id="modalSched" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title">Buat Jadwal</h3>
+            <input type="hidden" id="schedId"> <input type="hidden" id="schedType">
+            <div class="grid-2">
+                <div class="form-group"><label>Tanggal</label><input type="date" id="schedDate" class="form-control"></div>
+                <div class="form-group"><label>Jenis Kegiatan</label><input type="text" id="schedKind" class="form-control" placeholder="Rutin / Pioneering..."></div>
+                <div class="form-group"><label>Jam Datang</label><input type="time" id="schedStart" class="form-control" value="07:00"></div>
+                <div class="form-group"><label>Batas Jam (Telat)</label><input type="time" id="schedEnd" class="form-control" value="07:30"></div>
+            </div>
+            <div class="flex" style="margin-top:20px; justify-content:center;">
+                <button class="btn btn-g" onclick="closeModal('modalSched')">Batal</button>
+                <button class="btn btn-p" onclick="saveSched()">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Manual Absensi -->
+    <div id="modalManualAtt" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title">Tambah Absen Manual</h3>
+            <div class="form-group"><label>Cari Anggota (KTF)</label><input type="text" id="manualSearch" class="form-control" placeholder="KTF..." onkeyup="findManualMember()"></div>
+            <div id="manualResult" style="border:1px solid #eee; padding:10px; margin-bottom:10px; min-height:40px; background:#f9f9f9;"></div>
+            <div class="form-group"><label>Status</label><select id="manualStatus" class="form-control"><option>Sakit</option><option>Izin</option><option>Alpha</option></select></div>
+            <div class="form-group hidden" id="manualNoteGroup"><label>Keterangan Izin</label><input type="text" id="manualNote" class="form-control"></div>
+            <div class="flex" style="margin-top:20px; justify-content:center;">
+                <button class="btn btn-g" onclick="closeModal('modalManualAtt')">Batal</button>
+                <button class="btn btn-p" onclick="addManualAtt()">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Prestasi -->
+    <div id="modalPrestasi" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title">Tambah Prestasi</h3>
+            <input type="hidden" id="prestId">
+            <div class="form-group"><label>Pilih Anggota (KTF)</label><input type="text" id="prestSearch" class="form-control" placeholder="KTF..." onkeyup="findPrestMember()"></div>
+            <div id="prestResult" style="background:#eee; padding:5px; margin-bottom:10px; font-weight:bold; color:var(--primary);"></div>
+            <div class="form-group"><label>Nama Prestasi</label><input type="text" id="prestName" class="form-control"></div>
+            <div class="form-group"><label>Nama Lomba</label><input type="text" id="prestLomba" class="form-control"></div>
+            <div class="form-group"><label>Upload Sertifikat (Simulasi)</label><input type="file" id="prestFile" class="form-control" accept="image/*"></div>
+            <div class="flex" style="margin-top:20px; justify-content:center;">
+                <button class="btn btn-g" onclick="closeModal('modalPrestasi')">Batal</button>
+                <button class="btn btn-p" onclick="savePrestasi()">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // --- DATA DUMMY ---
+        let members = [
+            { id: 1, name: 'Budi Santoso', ktf: '001', class: '10A', active: true, nta: 'NTA01', nisn: '1234567890', nik: '320101', fatherName: 'Pak Budi', fatherJob: 'Wiraswasta', motherName: 'Bu Siti', address: 'Jl A', parentPhone: '081234', user: 'budi', pass: '123', photo: 'https://picsum.photos/seed/budi/100/100' },
+            { id: 2, name: 'Aditya', ktf: '002', class: '12A', active: false, nta: 'NTA02', nisn: '1234567891', nik: '320102', fatherName: 'Pak Joko', fatherJob: 'PNS', motherName: 'Bu Rina', address: 'Jl B', parentPhone: '081987', user: 'aditya', pass: '123', photo: 'https://picsum.photos/seed/adit/100/100' }
+        ];
+        let transactions = [];
+        let schedules = []; // { id, type (Latihan/Rapat), date, kind, startTime, endTime, attendance: [] }
+        let achievements = [];
+
+        let currentUser = null;
+        let isAdmin = false;
+        let currentSchedule = null; // Untuk absen aktif
+        let currentTransMemberId = null;
+        let manualMemberId = null;
+        let prestMemberId = null;
+
+        // --- UTILS ---
+        function showToast(m) { const t = document.getElementById('toast'); t.innerText = m; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 3000); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function showSec(id, el) {
+            document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+            document.getElementById('sec-'+id).classList.remove('hidden');
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('pageTitle').innerText = el.innerText;
+            if(id==='home') renderStats();
+        }
+
+        // --- LOGIN ---
+        function attemptLogin() {
+            const u = document.getElementById('username').value.trim().toLowerCase();
+            const p = document.getElementById('password').value;
+            if (u === 'admin' && p === '123') {
+                isAdmin = true; currentUser = null; enterDashboard('admin');
+            } else {
+                const member = members.find(m => m.user === u && m.pass === p);
+                if (member) {
+                    if (!member.active) { alert('Akun Anda Alumni. Hubungi Admin.'); return; }
+                    isAdmin = false; currentUser = member; enterDashboard('user');
+                } else { alert('Login Gagal!'); }
+            }
+        }
+        function enterDashboard(role) {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('dashboardPage').classList.remove('hidden');
+            if (role === 'admin') {
+                document.getElementById('adminSidebar').classList.remove('hidden'); document.getElementById('userSidebar').classList.add('hidden');
+                initAdmin();
+            } else {
+                document.getElementById('adminSidebar').classList.add('hidden'); document.getElementById('userSidebar').classList.remove('hidden');
+                initUser();
+            }
+        }
+        function logout() { location.reload(); }
+
+        // --- ADMIN ---
+        function initAdmin() { renderMembers(); renderAlumni(); renderFinance(); renderSchedules('Latihan'); renderSchedules('Rapat'); renderAchievements(); renderStats(); }
+        function renderStats() {
+            document.getElementById('countMem').innerText = members.filter(m=>m.active).length;
+            document.getElementById('countAlm').innerText = members.filter(m=>!m.active).length;
+            document.getElementById('countInv').innerText = "0"; // Dummy
+            let total = 0; transactions.forEach(t=> total+= t.type==='Masuk'?t.amount:-t.amount);
+            document.getElementById('countMoney').innerText = "Rp " + total.toLocaleString();
+        }
+
+        // --- MEMBER ---
+        function renderMembers() {
+            const tb = document.querySelector('#tableMembers tbody'); tb.innerHTML = '';
+            const q = document.getElementById('searchMem').value.toLowerCase();
+            members.filter(m => m.active && (m.name.toLowerCase().includes(q) || m.ktf.includes(q))).forEach(m => {
+                tb.innerHTML += `<tr><td><img src="${m.photo}" class="img-thumb"></td><td>${m.name}</td><td>${m.ktf}</td><td>${m.class}</td>
+                <td>
+                    <button class="btn btn-p btn-icon" onclick="detailMem(${m.id})"><i class="fas fa-eye"></i></button>
+                    <button class="btn btn-w btn-icon" onclick="toggleActive(${m.id})"><i class="fas fa-user-times"></i></button>
+                    <button class="btn btn-g btn-icon" onclick="printCard(${m.id})"><i class="fas fa-print"></i></button>
+                    <button class="btn btn-d btn-icon" onclick="delMem(${m.id})"><i class="fas fa-trash"></i></button>
+                </td></tr>`;
+            });
+        }
+        function renderAlumni() {
+            const tb = document.querySelector('#tableAlumni tbody'); tb.innerHTML = '';
+            members.filter(m => !m.active).forEach(m => {
+                tb.innerHTML += `<tr><td><img src="${m.photo}" class="img-thumb" style="filter:grayscale(1)"></td><td>${m.name}</td><td>${m.ktf}</td>
+                <td>
+                    <button class="btn btn-p btn-icon" onclick="detailMem(${m.id})"><i class="fas fa-eye"></i></button>
+                    <button class="btn btn-s btn-icon" onclick="toggleActive(${m.id})"><i class="fas fa-user-check"></i></button>
+                    <button class="btn btn-g btn-icon" onclick="printCard(${m.id})"><i class="fas fa-print"></i></button>
+                    <button class="btn btn-d btn-icon" onclick="delMem(${m.id})"><i class="fas fa-trash"></i></button>
+                </td></tr>`;
+            });
+        }
+        function openMemModal() {
+            document.getElementById('memId').value = '';
+            ['memName','memKtf','memClass','memNta','memNisn','memNik','memFather','memFatherJob','memMother','memPhone','memAddr','memUser','memPass'].forEach(id=>document.getElementById(id).value='');
+            openModal('modalMem');
+        }
+        function detailMem(id) {
+            const m = members.find(x=>x.id==id);
+            document.getElementById('detailPhoto').src = m.photo;
+            ['Name','Ktf','Class','Nta','Nisn','Nik'].forEach(f => document.getElementById('detail'+f).value = m[f.toLowerCase()] || '');
+            openModal('modalDetail');
+        }
+        function editFromDetail() {
+            const ktf = document.getElementById('detailKtf').value;
+            const m = members.find(x=>x.ktf===ktf);
+            closeModal('modalDetail');
+            document.getElementById('memId').value = m.id;
+            document.getElementById('memName').value = m.name; document.getElementById('memKtf').value = m.ktf;
+            document.getElementById('memClass').value = m.class; document.getElementById('memNta').value = m.nta;
+            document.getElementById('memNisn').value = m.nisn; document.getElementById('memNik').value = m.nik;
+            document.getElementById('memFather').value = m.fatherName; document.getElementById('memFatherJob').value = m.fatherJob;
+            document.getElementById('memMother').value = m.motherName; document.getElementById('memPhone').value = m.parentPhone;
+            document.getElementById('memAddr').value = m.address;
+            document.getElementById('memUser').value = m.user; document.getElementById('memPass').value = m.pass;
+            openModal('modalMem');
+        }
+        function saveMember() {
+            const id = document.getElementById('memId').value;
+            const data = {
+                name: document.getElementById('memName').value, ktf: document.getElementById('memKtf').value, class: document.getElementById('memClass').value,
+                nta: document.getElementById('memNta').value, nisn: document.getElementById('memNisn').value, nik: document.getElementById('memNik').value,
+                fatherName: document.getElementById('memFather').value, fatherJob: document.getElementById('memFatherJob').value, motherName: document.getElementById('memMother').value,
+                parentPhone: document.getElementById('memPhone').value, address: document.getElementById('memAddr').value,
+                user: document.getElementById('memUser').value, pass: document.getElementById('memPass').value,
+                photo: 'https://picsum.photos/seed/'+Date.now()+'/100/100', active: true
+            };
+            if(id) { const idx = members.findIndex(x=>x.id==id); members[idx] = {...members[idx], ...data}; }
+            else { members.push({ id: Date.now(), ...data }); }
+            closeModal('modalMem'); renderMembers(); renderAlumni(); showToast('Tersimpan');
+        }
+        function toggleActive(id) { const m = members.find(x=>x.id==id); m.active = !m.active; renderMembers(); renderAlumni(); renderStats(); showToast('Status diubah'); }
+        function delMem(id) { if(confirm('Hapus?')){members = members.filter(x=>x.id!=id); renderMembers(); renderAlumni(); renderStats();} }
+        function naikKelas() { if(confirm('Naikkan semua?')){members.forEach(m=>{if(m.active){let n=parseInt(m.class);if(!isNaN(n)) m.class=(n+1)+m.class.replace(/[0-9]/g,'')}}); renderMembers(); showToast('Dinaikkan');} }
+        function printCard(id) { const m = members.find(x=>x.id==id); document.getElementById('printArea').innerHTML = `<div style="border:2px solid black; padding:20px; text-align:center;"><h3>KARTA ANGGOTA</h3><img src="${m.photo}" width="80"><h2>${m.name}</h2><p>KTF: ${m.ktf}</p></div>`; window.print(); }
+
+        // --- FINANCE ---
+        function renderFinance() {
+            const tb = document.querySelector('#tableTrans tbody'); tb.innerHTML = '';
+            let total = 0;
+            transactions.forEach(t => {
+                total += (t.type==='Masuk'?t.amount:-t.amount);
+                const m = members.find(x=>x.id==t.memberId);
+                const name = m ? m.name : 'Umum';
+                const badge = t.status==='Lunas'?'bg-ok':'bg-no';
+                tb.innerHTML += `<tr><td>${t.date}</td><td>${name} - ${t.desc}</td><td>${t.type}</td><td>Rp ${t.amount.toLocaleString()}</td><td>${t.nota ? 'Ada' : '-'}</td>
+                <td><button class="btn btn-s btn-icon" onclick="printTrans(${t.id})"><i class="fas fa-print"></i></button> <button class="btn btn-d btn-icon" onclick="delTrans(${t.id})"><i class="fas fa-trash"></i></button></td></tr>`;
+            });
+            document.getElementById('dispTotal').innerText = "Rp " + total.toLocaleString();
+        }
+        function openTransModal() { document.getElementById('transNotaFile').value=''; document.getElementById('divNota').classList.add('hidden'); openModal('modalTrans'); }
+        function toggleNota() { const t = document.getElementById('transType').value; if(t==='Keluar') document.getElementById('divNota').classList.remove('hidden'); else document.getElementById('divNota').classList.add('hidden'); }
+        function findTransMember() {
+            const k = document.getElementById('transSearch').value; const m = members.find(x=>x.ktf===k);
+            if(m) { document.getElementById('transResult').innerText = m.name; currentTransMemberId = m.id; }
+            else { document.getElementById('transResult').innerText = ''; currentTransMemberId = null; }
+        }
+        function saveTrans() {
+            const d = document.getElementById('transDesc').value; const a = parseInt(document.getElementById('transAmount').value); const t = document.getElementById('transType').value;
+            const f = document.getElementById('transNotaFile').files[0]; const nota = f ? f.name : null;
+            if(d && a && currentTransMemberId) { transactions.push({ id:Date.now(), date:new Date().toISOString().split('T')[0], desc:d, type:t, amount:a, status:document.getElementById('transStatus').value, nota:nota, memberId:currentTransMemberId }); closeModal('modalTrans'); renderFinance(); renderStats(); showToast('Tersimpan'); }
+        }
+        function delTrans(id) { if(confirm('Hapus?')){transactions = transactions.filter(x=>x.id!=id); renderFinance(); renderStats();} }
+        function printTrans(id) {
+            const t = transactions.find(x=>x.id==id);
+            let tot = 0; transactions.forEach(x=>tot+=(x.type==='Masuk'?x.amount:-x.amount));
+            document.getElementById('printArea').innerHTML = `<div style="font-family:sans-serif; padding:20px; text-align:center;"><h2>BUKTI TRANSAKSI</h2><hr><p>Tgl: ${t.date}</p><p>Ket: ${t.desc}</p><p>Jml: Rp ${t.amount.toLocaleString()}</p><p>Nota: ${t.nota||'-'}</p><hr><h3>SALDO: Rp ${tot.toLocaleString()}</h3></div>`;
+            window.print();
+        }
+        function printAllFinance() {
+            document.getElementById('printArea').innerHTML = `<div style="font-family:sans-serif; padding:20px;"><h2>LAPORAN KEUANGAN</h2><table style="width:100%; border-collapse:collapse;"><thead><tr style="border:1px solid black;"><th>Tgl</th><th>Ket</th><th>Tipe</th><th>Jml</th></tr></thead><tbody>` + 
+            transactions.map(t=>`<tr><td style="border:1px solid black;">${t.date}</td><td style="border:1px solid black;">${t.desc}</td><td style="border:1px solid black;">${t.type}</td><td style="border:1px solid black;">${t.amount}</td></tr>`).join('') + `</tbody></table></div>`;
+            window.print();
+        }
+
+        // --- SCHEDULES (LATIHAN & RAPAT) ---
+        function renderSchedules(type) {
+            const tb = document.querySelector(type==='Latihan'?'#tableSched tbody':'#tableRapat tbody'); tb.innerHTML = '';
+            schedules.filter(s=>s.type===type).forEach(s => {
+                tb.innerHTML += `<tr><td>${s.date}</td><td>${s.kind}</td><td>${s.startTime} - ${s.endTime}</td>
+                <td><button class="btn btn-s btn-icon" onclick="startAttendance(${s.id})"><i class="fas fa-check-circle"></i></button> <button class="btn btn-p btn-icon" onclick="printSched(${s.id})"><i class="fas fa-print"></i></button> <button class="btn btn-d btn-icon" onclick="delSched(${s.id})"><i class="fas fa-trash"></i></button></td></tr>`;
+            });
+        }
+        function openSchedModal(type) {
+            document.getElementById('schedId').value=''; document.getElementById('schedType').value=type;
+            ['schedDate','schedKind','schedStart','schedEnd'].forEach(id=>document.getElementById(id).value='');
+            openModal('modalSched');
+        }
+        function saveSched() {
+            const type = document.getElementById('schedType').value;
+            const data = { type, date: document.getElementById('schedDate').value, kind: document.getElementById('schedKind').value, startTime: document.getElementById('schedStart').value, endTime: document.getElementById('schedEnd').value, attendance: [] };
+            schedules.push({ id:Date.now(), ...data });
+            closeModal('modalSched'); renderSchedules(type); showToast('Jadwal Tersimpan');
+        }
+        function delSched(id) { if(confirm('Hapus?')){schedules = schedules.filter(x=>x.id!=id); renderSchedules('Latihan'); renderSchedules('Rapat'); } }
+        function printSched(id) {
+            const s = schedules.find(x=>x.id==id);
+            document.getElementById('printArea').innerHTML = `<div style="font-family:sans-serif; padding:20px; text-align:center;"><h2>DAFTAR HADIR ${s.type.toUpperCase()}</h2><p>Tgl: ${s.date} | Keg: ${s.kind}</p><table style="width:100%; margin-top:20px; text-align:left; border-collapse:collapse;">` + 
+            s.attendance.map(a=>{ const m=members.find(x=>x.id==a.memberId); return `<tr><td style="border:1px solid #ddd; padding:5px;">${m.name}</td><td style="border:1px solid #ddd; padding:5px;">${a.status}</td></tr>`; }).join('') + `</table></div>`;
+            window.print();
+        }
+
+        // --- ATTENDANCE SYSTEM ---
+        function startAttendance(id) {
+            currentSchedule = schedules.find(x=>x.id==id);
+            document.querySelectorAll('.section').forEach(s=>s.classList.add('hidden'));
+            document.getElementById('sec-attendance').classList.remove('hidden');
+            document.getElementById('attTitle').innerText = "ABSENSI " + currentSchedule.type.toUpperCase();
+            document.getElementById('attInfo').innerText = `Tanggal: ${currentSchedule.date} | Batas Telat: ${currentSchedule.endTime}`;
+            renderAttendanceTable();
+        }
+        function handleScan(e) { if(e.key==='Enter') processScan(); }
+        function processScan() {
+            if(!currentSchedule) return;
+            const ktf = document.getElementById('scanInput').value;
+            // Search in Active AND Alumni members
+            const m = members.find(x=>x.ktf===ktf);
+            if(!m) { alert('KTF tidak ditemukan!'); return; }
+            if(currentSchedule.attendance.find(a=>a.memberId===m.id)) { alert('Sudah absen!'); return; }
+            
+            const nowTime = new Date().toTimeString().slice(0,5);
+            const status = nowTime > currentSchedule.endTime ? 'Terlambat' : 'Hadir';
+            
+            currentSchedule.attendance.push({ memberId: m.id, status: status, time: nowTime });
+            showToast(`Selamat Datang, ${m.name}. Status: ${status}`);
+            document.getElementById('scanInput').value = '';
+            renderAttendanceTable();
+        }
+        function renderAttendanceTable() {
+            const tb = document.querySelector('#tableAtt tbody'); tb.innerHTML = '';
+            currentSchedule.attendance.forEach(a => {
+                const m = members.find(x=>x.id==a.memberId);
+                let b = a.status==='Hadir'?'bg-ok':(a.status==='Terlambat'?'bg-warn':'bg-no');
+                tb.innerHTML += `<tr><td>${a.time}</td><td>${m.name}</td><td><span class="badge ${b}">${a.status}</span></td><td><button class="btn btn-p btn-icon" onclick="editAtt(${a.memberId})"><i class="fas fa-pen"></i></button></td></tr>`;
+            });
+        }
+        function editAtt(id) { alert('Edit status absensi untuk ID ' + id); }
+
+        // Manual Attendance
+        function openManualAttModal() { document.getElementById('manualSearch').value=''; document.getElementById('manualResult').innerText=''; document.getElementById('manualStatus').value='Sakit'; document.getElementById('manualNoteGroup').classList.add('hidden'); openModal('modalManualAtt'); }
+        function findManualMember() {
+            const k = document.getElementById('manualSearch').value; const m = members.find(x=>x.ktf===k); // Search all
+            if(m) { document.getElementById('manualResult').innerText = m.name; manualMemberId = m.id; } else { document.getElementById('manualResult').innerText = "Tidak ditemukan"; manualMemberId = null; }
+        }
+        function addManualAtt() {
+            if(!manualMemberId) return alert('Pilih anggota dulu');
+            const st = document.getElementById('manualStatus').value; const note = document.getElementById('manualNote').value;
+            if(st==='Izin' && !note) return alert('Isi keterangan izin');
+            const statusText = st==='Izin'?`Izin (${note})`:st;
+            currentSchedule.attendance.push({ memberId: manualMemberId, status: statusText, time: '-' });
+            closeModal('modalManualAtt'); renderAttendanceTable(); showToast('Ditambahkan');
+        }
+        document.getElementById('manualStatus').onchange = function() { if(this.value==='Izin') document.getElementById('manualNoteGroup').classList.remove('hidden'); else document.getElementById('manualNoteGroup').classList.add('hidden'); }
+
+        // --- PRESTASI ---
+        function renderAchievements() {
+            const tb = document.querySelector('#tablePrestasi tbody'); tb.innerHTML = '';
+            achievements.forEach(a => {
+                const m = members.find(x=>x.id==a.memberId);
+                tb.innerHTML += `<tr><td><img src="${m.photo}" class="img-thumb"></td><td>${m.name}</td><td>${a.ktf}</td><td>${a.name}</td>
+                <td>
+                    <button class="btn btn-g btn-icon" onclick="uploadPrestCert(${a.id})"><i class="fas fa-upload"></i></button>
+                    <button class="btn btn-g btn-icon" onclick="printPrest(${a.id})"><i class="fas fa-print"></i></button>
+                    <button class="btn btn-p btn-icon" onclick="editPrest(${a.id})"><i class="fas fa-pen"></i></button>
+                </td></tr>`;
+            });
+        }
+        function openPrestasiModal() { document.getElementById('prestSearch').value=''; document.getElementById('prestResult').innerText=''; document.getElementById('prestId').value=''; openModal('modalPrestasi'); }
+        function findPrestMember() {
+            const k = document.getElementById('prestSearch').value; const m = members.find(x=>x.ktf===k);
+            if(m) { document.getElementById('prestResult').innerText = m.name; prestMemberId = m.id; } else { document.getElementById('prestResult').innerText = "Tidak ditemukan"; prestMemberId = null; }
+        }
+        function savePrestasi() {
+            if(!prestMemberId) return; const n = document.getElementById('prestName').value; const f = document.getElementById('prestFile').files[0]; const l = document.getElementById('prestLomba').value;
+            if(!n) return;
+            const data = { memberId: prestMemberId, name: n, lomba: l, certImage: f ? f.name : null };
+            const id = document.getElementById('prestId').value;
+            if(id) { achievements[achievements.findIndex(x=>x.id==id)] = {...achievements.find(x=>x.id==id), ...data}; }
+            else { achievements.push({ id: Date.now(), ...data }); }
+            closeModal('modalPrestasi'); renderAchievements(); showToast('Tersimpan');
+        }
+        function uploadPrestCert(id) { alert("Simulasi: Upload sertifikat ID " + id); }
+        function printPrest(id) { const a = achievements.find(x=>x.id==id); const m = members.find(x=>x.id==a.memberId); document.getElementById('printArea').innerHTML = `<div style="padding:20px; text-align:center;"><h2>PIAGAM PRESTASI</h3><p>${a.lomba}</p><h3>${a.name}</h3><p>Diberikan kepada: ${m.name}</p><br><br><p>Admin Gudep</p></div>`; window.print(); }
+        function editPrest(id) { alert("Edit Fitur ID " + id); }
+
+        // --- USER VIEWS ---
+        function initUser() {
+            const u = currentUser;
+            document.getElementById('uPhoto').src = u.photo; document.getElementById('uName').innerText = u.name; document.getElementById('uNameVal').innerText = u.name;
+            document.getElementById('uClass').innerText = u.class; document.getElementById('uKtf').innerText = u.ktf; document.getElementById('uNta').innerText = u.nta;
+
+            // Render Tables
+            const tbAtt = document.querySelector('#uTableAtt tbody'); tbAtt.innerHTML = '';
+            schedules.forEach(s => { const a = s.attendance.find(x=>x.memberId===u.id); if(a) { tbAtt.innerHTML += `<tr><td>${s.date}</td><td>${s.kind}</td><td>${a.time}</td><td><span class="badge ${a.status==='Hadir'?'bg-ok':'bg-warn'}">${a.status}</span></td></tr>`; }});
+
+            const tbCash = document.querySelector('#uTableCash tbody'); tbCash.innerHTML = '';
+            transactions.filter(t=>t.memberId===u.id).forEach(t => { tbCash.innerHTML += `<tr><td>${t.date}</td><td>${t.desc}</td><td>Rp ${t.amount.toLocaleString()}</td><td><span class="badge ${t.status==='Lunas'?'bg-ok':'bg-no'}">${t.status}</span></td></tr>`; });
+
+            const tbPrest = document.querySelector('#uTablePrestasi tbody'); tbPrest.innerHTML = '';
+            achievements.filter(a=>a.memberId===u.id).forEach(a => { tbPrest.innerHTML += `<tr><td>${a.name}</td><td>${a.lomba}</td><td><button class="btn btn-s btn-sm" onclick="alert('Download ${a.certImage}')"><i class="fas fa-download"></i></button></td></tr>`; });
+        }
+    </script>
+</body>
+</html>
